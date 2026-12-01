@@ -1,0 +1,72 @@
+/* micms · pestañas, índice de secciones, paginador y buscador */
+.micms-pestanas { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 12px; }
+.micms-pestanas button {
+  min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--m-tinta);
+  background: var(--m-fondo); color: var(--m-tinta); font: inherit; cursor: pointer;
+}
+.micms-pestanas button[aria-selected='true'] { background: var(--m-tinta); color: var(--m-fondo); }
+.micms-num {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 8px; padding: 0 5px;
+  border-radius: 999px; background: var(--m-error); color: #fff; font-size: 0.75rem; font-weight: 700;
+}
+
+/* Punto de «cambios sin publicar» (en pestañas e índice). Usa el color del texto: se ve en claro y en oscuro. */
+.micms-punto { display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 50%; background: currentColor; vertical-align: middle; }
+.micms-punto[hidden] { display: none; }
+
+/* Índice de secciones de la pestaña: una sección cada vez. */
+.micms-indice ol { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+.micms-indice button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border-radius: 8px;
+  border: 1.5px solid var(--m-linea); background: var(--m-fondo); color: var(--m-tinta); font: inherit; font-size: 0.9rem; cursor: pointer; text-align: left;
+}
+.micms-indice button:hover { border-color: var(--m-tinta); }
+.micms-indice button[aria-current] { border-color: var(--m-tinta); background: var(--m-fondo-2); font-weight: 700; }
+.micms-indice-num {
+  display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 999px;
+  background: var(--m-fondo-2); font-size: 0.75rem; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.micms-indice button[aria-current] .micms-indice-num { background: var(--m-tinta); color: var(--m-fondo); }
+.micms-indice .micms-num, .micms-indice .micms-punto { margin-left: 2px; }
+
+/* Paginador (listas, resultados) y «Anterior / Siguiente» de las secciones. */
+.micms-paginador { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.micms-paginador .micms-btn { margin-top: 0; }
+.micms-pagina { color: var(--m-tinta-2); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.micms-pie-seccion { margin: 12px 0 0; }
+
+/* Buscador «¿Qué quieres cambiar?» */
+.micms-buscador { margin-top: 14px; max-width: 620px; }
+.micms-buscador label { display: block; font-weight: 700; }
+.micms-lista-resultados { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 6px; }
+.micms-resultado {
+  display: grid; gap: 2px; width: 100%; padding: 10px 12px; border-radius: 8px; border: 1.5px solid var(--m-linea);
+  background: var(--m-fondo); color: var(--m-tinta); font: inherit; text-align: left; cursor: pointer; min-width: 0;
+}
+.micms-resultado:hover { border-color: var(--m-tinta); }
+.micms-r-nombre { font-weight: 700; }
+.micms-r-camino { font-size: 0.82rem; color: var(--m-tinta-2); }
+.micms-r-valor { font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Índice en pantallas estrechas: desplegable en vez de botones. */
+#micms-ficha { container-type: inline-size; } /* no en .micms: la barra fija dejaría de estar fija */
+.micms-indice-movil { display: none; margin-bottom: 12px; font-weight: 700; }
+@container (max-width: 640px) {
+  .micms-indice { display: none; }
+  .micms-indice-movil { display: block; }
+}
+
+/* En pantallas anchas, el índice es una columna a la izquierda y el formulario va a la derecha. */
+@container (min-width: 760px) {
+  .micms-ficha:has(> .micms-indice) {
+    display: grid; grid-template-columns: minmax(190px, 240px) minmax(0, 1fr); grid-template-rows: auto 1fr;
+    column-gap: 24px; align-items: start;
+  }
+  .micms-ficha > .micms-indice {
+    grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 12px;
+    max-height: calc(100vh - 110px); overflow-y: auto; /* que no quede debajo de la barra fija */
+  }
+  .micms-ficha > :not(.micms-indice) { grid-column: 2; }
+  .micms-indice ol { flex-direction: column; flex-wrap: nowrap; gap: 4px; }
+  .micms-indice button { width: 100%; }
+}

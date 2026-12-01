@@ -2,6 +2,37 @@
 
 Cada web instala una versión fija (`github:Bellit/micms#vX.Y.Z`). Al subir de versión, mira los apartados **«Al actualizar»**.
 
+## 0.4.0 · Panel por componentes, paginado y con buscador
+
+Auditoría completa: [AUDITORIA.md](AUDITORIA.md).
+
+**Interfaz**
+- **Una sección cada vez**, con un índice numerado y «Anterior / Siguiente». Ya no hay una página larguísima. En pantallas anchas el índice es una columna a la izquierda; en las estrechas, un desplegable.
+- **«Cómo sale en Google»** es una sección propia con la vista previa y los campos que usa. Antes ocupaba la parte de arriba (casi una pantalla en el móvil).
+- **Borrador en el navegador:** los cambios sin publicar se guardan en `localStorage`; al volver a abrir el panel, ofrece recuperarlos. Avisa si mientras tanto se ha publicado otra versión. Caduca a los 30 días.
+- **Ordenar arrastrando** las tarjetas y filas de las listas (ratón o dedo), además de las flechas.
+- **Listas paginadas:** 5 tarjetas o 10 filas por página. Al añadir, el panel va a la última página. Al mover un elemento entre páginas, la página lo sigue.
+- **Buscador «¿Qué quieres cambiar?»:** busca por nombre o por texto actual, con los resultados paginados, y lleva al campo.
+- Un punto en las pestañas y en las secciones con cambios sin publicar.
+- Las pestañas se manejan con las flechas del teclado.
+- Antes de quitar un elemento con contenido, pide confirmación.
+
+**Fallos corregidos**
+- Los avisos de publicación repintaban todo el panel y, si el cliente estaba escribiendo, perdía el cursor.
+- La pestaña «Instalación» repetía el diagnóstico en cada repintado.
+- El foco del teclado se perdía al marcar casillas, mover elementos o cambiar fotos. Ahora los `id` son estables.
+- Un error al publicar no llevaba al campo si estaba en otra página de una lista o en una tarjeta cerrada.
+- Un número borrado se quedaba con el valor anterior sin avisar.
+- Si había campos sueltos separados por bloques, salían dos secciones «General».
+
+**Código**
+- `panel.ts` (657 líneas) se ha separado en `estado`, `api`, `navegacion`, `publicacion`, `borrador`, `campos/*` y `vistas/*`.
+- Lógica pura en `src/comun/`, con 19 pruebas unitarias.
+- El CSS sale de `panel.astro` a `src/estilos/`.
+- La API es ahora una tabla de acciones.
+
+**Al actualizar:** nada.
+
 ## 0.3.0 · Pestaña «Instalación»
 
 - Nueva pestaña **«Instalación»** en el panel. Comprueba en el momento:

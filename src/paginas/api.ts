@@ -35,20 +35,19 @@ function fallo(e: unknown) {
 const volver = (error?: string) =>
   new Response(null, { status: 303, headers: { ...CABECERAS, Location: urlPanel(OPCIONES) + (error ? `?error=${error}` : '') } });
 
-export const GET: APIRoute = async ({ params, url, cookies }) => {
-  if (!(await autorizado(cookies))) return errorJson(SIN_SESION, 401);
+// ── Acciones ──
+// Cada acción declara si necesita sesión y GitHub configurado. Para añadir una, basta con una entrada aquí.
+type Contexto = Parameters<APIRoute>[0];
+type Accion = { sesion: boolean; github: boolean; ejecutar: (c: Contexto) => Promise<Response> | Response };
+
+const ACCIONES_GET: Record<string, Accion> = {
+  estado: { sesion: true, github: true, ejecutar: async () => json(await estado()) },
   // El diagnóstico funciona aunque falte GitHub: precisamente sirve para ver qué falta.
-  if (params.accion === 'diagnostico') {
-    try {
-      return json(await diagnostico());
-    } catch (e) {
-      return fallo(e);
-    }
-  }
-  if (!configurado()) return errorJson(NO_CONFIGURADO, 503);
-  try {
-    if (params.accion === 'estado') return json(await estado());
-    if (params.accion === 'imagen') {
+  diagnostico: { sesion: true, github: false, ejecutar: async () => json(await diagnostico()) },
+  imagen: {
+    sesion: true,
+    github: true,
+    ejecutar: async ({ url }) => {
       const archivo = url.searchParams.get('archivo') ?? '';
       const ref = url.searchParams.get('ref') ?? '';
       if (!NOMBRE_FOTO.test(archivo) || !/^[0-9a-f]{40}$/.test(ref)) return new Response('Petición no válida', { status: 400 });
@@ -57,49 +56,70 @@ export const GET: APIRoute = async ({ params, url, cookies }) => {
       return new Response(r.body, {
         headers: { 'Content-Type': TIPO_FOTO[archivo.split('.').pop()!], 'Cache-Control': 'private, max-age=86400, immutable', 'X-Robots-Tag': 'noindex' },
       });
-    }
-  } catch (e) {
-    return fallo(e);
-  }
-  return new Response('No existe', { status: 404 });
+    },
+  },
 };
 
-export const POST: APIRoute = async ({ params, request, cookies, url }) => {
-  // Login propio. Los formularios los protege la comprobación de origen de Astro (security.checkOrigin).
-  if (params.accion === 'entrar' || params.accion === 'salir') {
-    if (OPCIONES.acceso === 'web') return new Response('No existe', { status: 404 });
-    if (params.accion === 'salir') {
+const ACCIONES_POST: Record<string, Accion> = {
+  publicar: {
+    sesion: true,
+    github: true,
+    ejecutar: async ({ request }) => {
+      // Solo JSON: un formulario de otra web no puede enviar este tipo sin permiso del navegador (CORS).
+      if (!request.headers.get('Content-Type')?.startsWith('application/json')) return errorJson('Petición no válida', 415);
+      const largo = Number(request.headers.get('Content-Length') ?? 0);
+      if (largo > 30 * 1024 * 1024) return errorJson('Demasiado grande: publica las fotos en dos veces.', 413);
+      let cuerpo: unknown;
+      try {
+        cuerpo = await request.json();
+      } catch {
+        return errorJson('Petición no válida', 400);
+      }
+      const r = await publicar(cuerpo);
+      return r.ok ? json({ commit: r.commit }) : json({ errores: r.errores }, r.estado);
+    },
+  },
+  // Login propio (solo con acceso 'propio'). Los formularios los protege la comprobación de origen de Astro.
+  entrar: {
+    sesion: false,
+    github: false,
+    ejecutar: async ({ request, cookies, url }) => {
+      if (!claveConfigurada()) return volver();
+      const form = await request.formData().catch(() => null);
+      const intento = form?.get('clave');
+      if (typeof intento !== 'string' || !(await claveCorrecta(intento))) {
+        await new Promise((r) => setTimeout(r, 1000)); // frena los intentos a ciegas
+        return volver('clave');
+      }
+      await abrirSesion(cookies, url, rutaCookie(OPCIONES));
+      return volver();
+    },
+  },
+  salir: {
+    sesion: false,
+    github: false,
+    ejecutar: ({ cookies, url }) => {
       cerrarSesion(cookies, url, rutaCookie(OPCIONES));
       return volver();
-    }
-    if (!claveConfigurada()) return volver();
-    const form = await request.formData().catch(() => null);
-    const intento = form?.get('clave');
-    if (typeof intento !== 'string' || !(await claveCorrecta(intento))) {
-      await new Promise((r) => setTimeout(r, 1000)); // frena los intentos a ciegas
-      return volver('clave');
-    }
-    await abrirSesion(cookies, url, rutaCookie(OPCIONES));
-    return volver();
-  }
+    },
+  },
+};
 
-  if (params.accion !== 'publicar') return new Response('No existe', { status: 404 });
-  if (!(await autorizado(cookies))) return errorJson(SIN_SESION, 401);
-  if (!configurado()) return errorJson(NO_CONFIGURADO, 503);
-  // Solo JSON: un formulario de otra web no puede enviar este tipo sin permiso del navegador (CORS).
-  if (!request.headers.get('Content-Type')?.startsWith('application/json')) return errorJson('Petición no válida', 415);
-  const largo = Number(request.headers.get('Content-Length') ?? 0);
-  if (largo > 30 * 1024 * 1024) return errorJson('Demasiado grande: publica las fotos en dos veces.', 413);
-  let cuerpo: unknown;
+const NO_EXISTE = () => new Response('No existe', { status: 404 });
+
+async function atender(tabla: Record<string, Accion>, c: Contexto) {
+  const nombre = c.params.accion ?? '';
+  const accion = Object.hasOwn(tabla, nombre) ? tabla[nombre] : undefined;
+  if (!accion) return NO_EXISTE();
+  if ((nombre === 'entrar' || nombre === 'salir') && OPCIONES.acceso === 'web') return NO_EXISTE();
+  if (accion.sesion && !(await autorizado(c.cookies))) return errorJson(SIN_SESION, 401);
+  if (accion.github && !configurado()) return errorJson(NO_CONFIGURADO, 503);
   try {
-    cuerpo = await request.json();
-  } catch {
-    return errorJson('Petición no válida', 400);
-  }
-  try {
-    const r = await publicar(cuerpo);
-    return r.ok ? json({ commit: r.commit }) : json({ errores: r.errores }, r.estado);
+    return await accion.ejecutar(c);
   } catch (e) {
     return fallo(e);
   }
-};
+}
+
+export const GET: APIRoute = (c) => atender(ACCIONES_GET, c);
+export const POST: APIRoute = (c) => atender(ACCIONES_POST, c);

@@ -88,6 +88,9 @@ Auditoría de portabilidad: cualquier adaptador (`astro:env/server`), login prop
 
 **micms 0.3.0 (2026-11-26):** pestaña «Instalación» en el panel: diagnóstico en el momento (secretos, GitHub, caducidad del token, contenido, fotos, publicación automática), configuración, requisitos y el prompt para adaptar otra web con botón de copiar. 36 comprobaciones en `ejemplo/`.
 
+### Fase 1c · Auditoría y panel por componentes ✔ hecha (2026-12-01, micms 0.4.0)
+Panel separado en módulos (`comun/`, `cliente/campos`, `cliente/vistas`), una sección cada vez con índice en columna, listas paginadas y ordenables arrastrando, buscador, sección «Cómo sale en Google», borrador en el navegador y 7 fallos corregidos. Detalle, propuestas pendientes y preguntas abiertas en [AUDITORIA.md](AUDITORIA.md).
+
 ### Fase 2 · Seguridad al editar
 - Probar con un repositorio y un Cloudflare reales (token de grano fino + Workers Builds) y medir cuánto tarda en salir un cambio.
 - **Vista previa** antes de publicar: los cambios van a una rama `borrador` y Cloudflare genera una URL de prueba. «Publicar» la fusiona con `main`.

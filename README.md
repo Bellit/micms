@@ -30,14 +30,14 @@ El plan completo, con las fases, está en [PLAN.md](PLAN.md).
 | `tipo` | `linea` · `parrafo` · `titular` (vista previa de `*subrayado*` y `[píldora]`) · `email` · `telefono` · `url` · `imagen` |
 | `imagen` | `{ proporcion, minAncho, transparente }`: la foto se recorta al centro con esa proporción en el navegador. Si es pequeña, se rechaza. Si `transparente`, solo PNG |
 | `ocultarSi` | No muestra el campo si el campo hermano con ese nombre está marcado |
-| `google` | En la raíz de un fichero: `{ titulo, descripcion }` con `{campo}`. Muestra cómo se verá en Google |
+| `google` | En la raíz de un fichero: `{ titulo, descripcion }` con `{campo}`. Añade la sección «Cómo sale en Google», con la vista previa y los campos que usa |
 
 Lo demás sale del propio esquema: `max` → contador y límite, `min`/`max` de listas → añadir y quitar, `.nullable()` → casilla para activar el bloque, `.optional()` → campo que puede quedar vacío, listas de números → una línea separada por `;`.
 
 ## Instalación
 
 ```bash
-npm install github:Bellit/micms#v0.3.0
+npm install github:Bellit/micms#v0.4.0
 ```
 
 ```js
@@ -59,6 +59,16 @@ export default defineConfig({
 | `marcadores` | `<carpeta>/marcadores.ts` si existe | Módulo que exporta `MARCADORES` |
 
 Si la web ya tiene un panel con login (como la Plantilla Landing Reservas): `micms({ acceso: 'web', layout: 'src/layouts/Admin.astro' })`, la pestaña «Contenido» en el menú del panel y, en Cloudflare, `run_worker_first` con `/admin/*`.
+
+### El panel
+
+- **Buscador «¿Qué quieres cambiar?»:** busca por el nombre del campo o por su texto actual, en todas las pestañas. Lleva al campo y pone ahí el cursor.
+- **Una pestaña por fichero** de contenido, más «Instalación».
+- **Una sección cada vez:** índice numerado (columna a la izquierda en pantallas anchas, desplegable en el móvil) y «Anterior / Siguiente» abajo. Un punto marca lo que tiene cambios sin publicar, y «!» lo que tiene errores.
+- **Listas paginadas:** 5 tarjetas por página (10 filas si son textos cortos), con subir, bajar, quitar y añadir dentro de los límites del esquema. También se ordenan arrastrando el asa ⠿.
+- **Barra fija abajo:** «Deshacer cambios» y «Publicar». Si algo no cumple el esquema, el panel lleva al primer campo en rojo.
+- **Borrador en el navegador:** los cambios sin publicar se guardan solos en este navegador. Si se cierra la pestaña sin querer, al volver ofrece «Recuperar» o «Descartar» (las fotos nuevas hay que volver a elegirlas).
+- **Teclado:** flechas entre pestañas, y el foco nunca se pierde al repintar.
 
 ### Pestaña «Instalación»
 
@@ -109,8 +119,22 @@ Al publicar:
 
 Zod y los esquemas se cargan desde la web mediante un módulo virtual (`virtual:micms/config`), así hay una sola copia de Zod y de Astro. Los secretos se leen con `astro:env/server`, que funciona con cualquier adaptador.
 
+## Código
+
+La estructura y las decisiones están en [AUDITORIA.md](AUDITORIA.md). En resumen:
+- `src/comun/`: lógica pura, con pruebas unitarias. Esquemas, datos por ruta, secciones, paginación, índice del buscador, borrador y textos.
+- `src/cliente/`: el panel.
+  - `campos/`: un componente por tipo de campo.
+  - `vistas/`: las partes de la pantalla.
+  - `estado.ts`, `api.ts`, `navegacion.ts`, `publicacion.ts` y `borrador.ts`.
+- `src/servidor/`: GitHub, contenido, sesión y diagnóstico.
+- `src/paginas/`: rutas. La API es una tabla de acciones.
+- `src/estilos/`: CSS por partes.
+
+Para añadir un tipo de campo, crea su módulo en `src/cliente/campos/` y regístralo en `campo.ts`. Para añadir una acción de la API, añade una entrada a la tabla de `src/paginas/api.ts`.
+
 ## Pruebas
 
-- `npm test`: lectura de esquemas.
+- `npm test`: lógica pura (esquemas, datos, paginación, secciones, buscador, borrador y navegación hasta un campo): 19 pruebas.
 - `cd ejemplo && npm install && npm test`: compila la web de ejemplo (adaptador Node, `base` y barra final), arranca el servidor con un GitHub falso y prueba de extremo a extremo el login, la seguridad, la lectura, la validación, la publicación, los conflictos y las fotos (36 comprobaciones, con la pestaña «Instalación»).
 - `micms/pruebas` exporta `githubFalso()`, un servidor que imita la API de GitHub que usa micms. La Plantilla lo usa en `tests/contenido.test.mjs` para probar el panel y la API con un Worker de verdad: acceso, lectura, publicar, validación, conflictos y fotos.

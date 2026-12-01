@@ -1,7 +1,9 @@
 // Lectura de los esquemas JSON (los genera Zod con z.toJSONSchema). Lo usan el panel y el servidor.
 // Metadatos propios en cada nodo (los pone `.meta()` en esquemas.ts de la web):
 //   etiqueta, ayuda, tipo ('linea' | 'parrafo' | 'titular' | 'email' | 'telefono' | 'url' | 'imagen'),
-//   imagen { proporcion, minAncho, transparente }, google { titulo, descripcion } (plantillas con {campo}).
+//   imagen { proporcion, minAncho, transparente }, google { titulo, descripcion } (plantillas con {campo}),
+//   opciones { valor: 'Texto' } (para z.enum), ocultarSi 'campoHermano'.
+import { humano } from './texto.ts';
 
 export type Esquema = {
   type?: string | string[];
@@ -24,6 +26,9 @@ export type Esquema = {
   tipo?: string;
   imagen?: { proporcion?: number; minAncho?: number; transparente?: boolean };
   google?: { titulo?: string; descripcion?: string };
+  ocultarSi?: string;
+  anulable?: boolean;
+  vacioPermitido?: boolean;
   [k: string]: unknown;
 };
 
@@ -89,3 +94,22 @@ export function vacio(e: Esquema): unknown {
 export const NOMBRE_FOTO = /^[a-z0-9-]+\.(jpe?g|png|webp|avif)$/;
 
 export const TIPO_FOTO: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', avif: 'image/avif' };
+
+/** Nombre de un campo para el cliente: su etiqueta, o el número del elemento, o la clave legible. */
+export function etiquetaDe(n: Esquema, ruta: Ruta) {
+  const ultimo = ruta[ruta.length - 1];
+  return n.etiqueta ?? (typeof ultimo === 'number' ? `${ultimo + 1}` : humano(String(ultimo ?? '')));
+}
+
+/** Esquema (normalizado) del campo en una ruta, o undefined si la ruta no existe en el esquema. */
+export function esquemaEn(raiz: Esquema, ruta: Ruta): Esquema | undefined {
+  let n: Esquema | undefined = normalizar(raiz);
+  for (const k of ruta) {
+    if (!n) return undefined;
+    n = typeof k === 'number' ? n.items && normalizar(n.items) : n.properties?.[k] && normalizar(n.properties[k]);
+  }
+  return n;
+}
+
+/** ¿Es un objeto o una lista (algo que el panel muestra como bloque)? */
+export const esBloque = (e: Esquema) => ['object', 'array'].includes(tipoDe(normalizar(e)) ?? '');

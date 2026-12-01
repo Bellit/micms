@@ -1,7 +1,7 @@
 // Pestaña «Instalación» del panel: comprueba que el gestor está bien conectado y reúne los requisitos y el
 // prompt para adaptar otra web. El prompt se lee de PROMPT-ADAPTAR.md (una sola copia).
 import promptMd from '../../PROMPT-ADAPTAR.md?raw';
-import { h } from './dom';
+import { h } from './dom.ts';
 
 type Nivel = 'ok' | 'aviso' | 'error' | 'info';
 type Comprobacion = { titulo: string; nivel: Nivel; detalle: string };
@@ -10,22 +10,12 @@ type Diagnostico = {
   commit: string | null;
   ajustes: { version: string; ruta: string; base: string; carpeta: string; acceso: string; repo: string | null; rama: string; ficheros: string[] };
 };
-type Opciones = { api: (accion: string) => string; urlVersion: string };
+type Opciones = { api: (accion: string) => string; version: () => Promise<string | null | undefined> };
 
 const REPO = 'https://github.com/Bellit/micms';
 const PROMPT = promptMd.match(/```text\r?\n([\s\S]*?)\r?\n```/)?.[1] ?? '';
 const NOMBRE: Record<Nivel, string> = { ok: 'Correcto', aviso: 'Aviso', error: 'Error', info: 'Información' };
 const SIMBOLO: Record<Nivel, string> = { ok: '✓', aviso: '!', error: '✕', info: 'i' };
-
-/** Commit con el que se compiló la web publicada: string, null (compilada a mano) o undefined (no se sabe). */
-async function versionPublicada(url: string): Promise<string | null | undefined> {
-  try {
-    const r = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
-    return r.ok ? ((await r.json()).commit as string | null) : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 /** ¿La web publicada sale del último commit? Se mira desde el navegador, que es quien ve la web publicada. */
 function publicacion(commit: string | null, publicado: string | null | undefined): Comprobacion {
@@ -131,7 +121,7 @@ export async function pintarInstalacion(cont: HTMLElement, o: Opciones) {
     );
     return;
   }
-  const todas = [...d.comprobaciones, publicacion(d.commit, await versionPublicada(o.urlVersion))];
+  const todas = [...d.comprobaciones, publicacion(d.commit, await o.version())];
   const errores = todas.filter((c) => c.nivel === 'error').length;
   const avisos = todas.filter((c) => c.nivel === 'aviso').length;
   const resumen = errores

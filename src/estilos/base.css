@@ -1,0 +1,48 @@
+/* micms · colores (los de la web si los define), cabecera, avisos y botones */
+/* Colores de la web si los define (variables de la Plantilla) y, si no, neutros. */
+.micms, .micms-salir {
+  --m-tinta: var(--tinta, #1d1d1f);
+  --m-tinta-2: var(--tinta-2, #55555a);
+  --m-fondo: var(--papel, #fff);
+  --m-fondo-2: var(--fondo-2, #f2f2f4);
+  --m-linea: var(--linea, #d6d6db);
+  --m-acento: var(--acento, #cdeb6e);
+  --m-error: var(--err, #b3261e);
+  --m-ok: #1e6b3a;
+}
+.micms {
+  padding-bottom: 96px;
+  min-width: 0; /* dentro de una rejilla, que los resúmenes de una línea no ensanchen la página en el móvil */
+}
+.micms-seccion, .micms-tarjeta, .micms-tarjeta > summary { min-width: 0; }
+.micms h1 { margin: 0 0 8px; font-size: 1.6rem; }
+.micms-cabecera { margin-bottom: 16px; }
+.micms-cargando { color: var(--m-tinta-2); }
+.micms-ayuda summary { cursor: pointer; color: var(--m-tinta-2); }
+.micms-ayuda ul { margin: 8px 0 0; padding-left: 20px; line-height: 1.6; }
+.micms code { background: var(--m-fondo-2); padding: 1px 5px; border-radius: 4px; }
+
+.micms-aviso { padding: 12px 14px; border-radius: 8px; border: 1.5px solid var(--m-linea); background: var(--m-fondo); }
+.micms-aviso.err { border-color: var(--m-error); color: var(--m-error); }
+.micms-aviso.ok { border-color: var(--m-ok); color: var(--m-ok); }
+.micms-aviso a { color: inherit; font-weight: 700; }
+.micms-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 18px;
+  border-radius: 999px; border: 1.5px solid var(--m-tinta); font: inherit; font-weight: 700; cursor: pointer;
+  background: var(--m-fondo); color: var(--m-tinta); margin-top: 10px;
+}
+.micms-btn.principal { background: var(--m-tinta); color: var(--m-fondo); }
+
+/* Avisos de publicación y errores generales: su propio hueco, encima de las pestañas. */
+.micms-avisos:not(:empty) { margin-top: 12px; display: grid; gap: 8px; }
+.micms input[type='search'] {
+  width: 100%; box-sizing: border-box; margin-top: 4px; padding: 10px 12px; min-height: 44px;
+  border: 1.5px solid var(--m-linea); border-radius: 8px; background: var(--m-fondo); color: var(--m-tinta); font: inherit;
+}
+.micms input[type='search']:focus-visible { outline: 3px solid var(--m-tinta); outline-offset: 2px; }
+.micms-fila-botones { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+.micms-fila-botones .micms-btn { margin-top: 0; }
+
+/* Oferta de recuperar el borrador guardado en el navegador. */
+.micms-borrador:not(:empty) { margin-top: 12px; }
+.micms-borrador .micms-aviso p { margin: 0 0 6px; }
