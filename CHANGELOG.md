@@ -2,6 +2,14 @@
 
 Cada web instala una versión fija (`github:Bellit/micms#vX.Y.Z`). Al subir de versión, mira los apartados **«Al actualizar»**.
 
+## 0.4.1 · Commit de version.json en Cloudflare Workers Builds
+
+- En la primera prueba real con Cloudflare Workers Builds, `_micms/version.json` salía con `"commit": "main"` (el nombre de la rama) en vez del commit. El panel no podía saber cuándo un cambio ya estaba en línea y se quedaba en «Actualizando la web…».
+- Ahora solo vale un identificador de commit de verdad (40 caracteres). Si ninguna variable lo trae y se compila en integración continua, se pregunta a git.
+- El registro de la compilación dice de dónde ha salido el commit.
+
+**Al actualizar:** nada.
+
 ## 0.4.0 · Panel por componentes, paginado y con buscador
 
 Auditoría completa: [AUDITORIA.md](AUDITORIA.md).

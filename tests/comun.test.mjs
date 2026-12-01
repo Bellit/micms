@@ -171,3 +171,17 @@ describe('borrador', async () => {
     assert.deepEqual(recuperable(leido, { 'b.json': { n: 1 } }), {});
   });
 });
+
+describe('version.json', async () => {
+  const { commitCompilado } = await import('../index.mjs');
+  const SHA = 'a'.repeat(40);
+  const sinGit = () => { throw new Error('sin git'); };
+  test('se queda con la primera variable que trae un commit de verdad, no el nombre de la rama', () => {
+    assert.deepEqual(commitCompilado({ WORKERS_CI_COMMIT_SHA: 'main', GITHUB_SHA: SHA }, sinGit), { commit: SHA, origen: 'GITHUB_SHA' });
+  });
+  test('en integración continua sin variables útiles, pregunta a git; a mano, null', () => {
+    assert.deepEqual(commitCompilado({ CI: 'true', WORKERS_CI_COMMIT_SHA: 'main' }, () => `${SHA}\n`), { commit: SHA, origen: 'git' });
+    assert.deepEqual(commitCompilado({}, () => `${SHA}\n`), { commit: null, origen: null });
+    assert.deepEqual(commitCompilado({ CI: '1' }, sinGit), { commit: null, origen: null });
+  });
+});

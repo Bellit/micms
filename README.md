@@ -37,7 +37,7 @@ Lo demás sale del propio esquema: `max` → contador y límite, `min`/`max` de 
 ## Instalación
 
 ```bash
-npm install github:Bellit/micms#v0.4.0
+npm install github:Bellit/micms#v0.4.1
 ```
 
 ```js
@@ -135,6 +135,6 @@ Para añadir un tipo de campo, crea su módulo en `src/cliente/campos/` y regís
 
 ## Pruebas
 
-- `npm test`: lógica pura (esquemas, datos, paginación, secciones, buscador, borrador y navegación hasta un campo): 19 pruebas.
+- `npm test`: lógica pura (esquemas, datos, paginación, secciones, buscador, borrador, navegación hasta un campo y commit de version.json): 21 pruebas.
 - `cd ejemplo && npm install && npm test`: compila la web de ejemplo (adaptador Node, `base` y barra final), arranca el servidor con un GitHub falso y prueba de extremo a extremo el login, la seguridad, la lectura, la validación, la publicación, los conflictos y las fotos (36 comprobaciones, con la pestaña «Instalación»).
 - `micms/pruebas` exporta `githubFalso()`, un servidor que imita la API de GitHub que usa micms. La Plantilla lo usa en `tests/contenido.test.mjs` para probar el panel y la API con un Worker de verdad: acceso, lectura, publicar, validación, conflictos y fotos.

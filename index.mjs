@@ -10,12 +10,36 @@
 //
 // Acceso: por defecto micms tiene su propio login (secreto MICMS_CLAVE). Si la web ya tiene un panel con login
 // que protege la ruta, `acceso: 'web'` y `layout` con la plantilla de ese panel.
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PAQUETE = fileURLToPath(new URL('./', import.meta.url));
+
+// Variables con el commit según dónde se compile: Cloudflare Workers Builds, Cloudflare Pages, Netlify, Vercel
+// y GitHub Actions.
+const VARIABLES_COMMIT = ['WORKERS_CI_COMMIT_SHA', 'CF_PAGES_COMMIT_SHA', 'COMMIT_REF', 'VERCEL_GIT_COMMIT_SHA', 'GITHUB_SHA'];
+const ES_COMMIT = /^[0-9a-f]{40}$/i;
+
+/**
+ * Commit compilado: la primera variable que tenga un identificador de commit de verdad (40 caracteres
+ * hexadecimales; alguna variable puede traer el nombre de la rama). Si no hay ninguna y se compila en
+ * integración continua (`CI`), lo pregunta a git. Compilado a mano: null (el panel sabe que no se publica solo).
+ */
+export function commitCompilado(e, git = () => execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })) {
+  for (const v of VARIABLES_COMMIT) if (ES_COMMIT.test(e[v] ?? '')) return { commit: e[v].toLowerCase(), origen: v };
+  if (e.CI || e.WORKERS_CI) {
+    try {
+      const c = git().trim();
+      if (ES_COMMIT.test(c)) return { commit: c.toLowerCase(), origen: 'git' };
+    } catch {
+      /* sin git: commit desconocido */
+    }
+  }
+  return { commit: null, origen: null };
+}
 const barras = (p) => p.replace(/\\/g, '/');
 
 /**
@@ -120,15 +144,13 @@ export function validar(fichero, datos) {
           );
       },
 
-      // Commit con el que se ha compilado esta versión de la web, según dónde se compile: Cloudflare Workers
-      // Builds, Cloudflare Pages, Netlify, Vercel o GitHub Actions. Compilado a mano, null.
+      // Commit con el que se ha compilado esta versión de la web. Compilado a mano, null.
       'astro:build:done': async ({ dir, logger }) => {
-        const e = process.env;
-        const commit = e.WORKERS_CI_COMMIT_SHA || e.CF_PAGES_COMMIT_SHA || e.COMMIT_REF || e.VERCEL_GIT_COMMIT_SHA || e.GITHUB_SHA || null;
+        const { commit, origen } = commitCompilado(process.env);
         const destino = new URL('_micms/', dir);
         await mkdir(destino, { recursive: true });
         await writeFile(new URL('version.json', destino), JSON.stringify({ commit, fecha: new Date().toISOString() }) + '\n');
-        logger.info(`_micms/version.json (commit ${commit ?? 'desconocido: compilado a mano'})`);
+        logger.info(`_micms/version.json (commit ${commit ? `${commit.slice(0, 7)}, de ${origen}` : 'desconocido: compilado a mano'})`);
       },
     },
   };
