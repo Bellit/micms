@@ -2,6 +2,7 @@
 // Mientras espera, solo se actualiza el aviso: el formulario no se repinta (no se pierde lo que se escribe).
 import type { Api } from './api.ts';
 import { cambiados, datosDe, type Panel } from './estado.ts';
+import { textoChoques, traerYMantener } from './fusion.ts';
 import { irA } from './navegacion.ts';
 
 type Acciones = {
@@ -66,6 +67,17 @@ export function crearPublicacion(p: Panel, api: Api, a: Acciones) {
       await a.recargar();
       void esperar(r.commit);
       return;
+    }
+    if (r.status === 409) {
+      // Alguien ha publicado antes: se trae lo nuevo y se mantienen los cambios del cliente encima. No se publica
+      // solo: que lo revise.
+      const est = await api.estado();
+      if (est.ok) {
+        const choques = traerYMantener(p, est.E);
+        p.errores = [];
+        p.aviso = { texto: `No se ha publicado: mientras editabas se publicó otra versión. Ya la tienes aquí, con tus cambios encima. Revísalos y vuelve a pulsar «Publicar».${textoChoques(p, choques)}`, tipo: 'info' };
+        return a.repintar();
+      }
     }
     const errores = r.errores ?? [{ mensaje: 'No se ha podido publicar.' }];
     const conCampo = errores.filter((e) => e.fichero && e.ruta?.length);

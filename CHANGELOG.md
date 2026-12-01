@@ -2,6 +2,17 @@
 
 Cada web instala una versión fija (`github:Bellit/micms#vX.Y.Z`). Al subir de versión, mira los apartados **«Al actualizar»**.
 
+## 0.4.2 · Conflictos sin perder nada
+
+Encontrado en la prueba real (fase 2): con el panel abierto se cambió la entradilla desde GitHub. Al publicar salió el aviso de conflicto, pero al recargar y recuperar el borrador, el panel publicó el fichero entero tal como estaba y deshizo el cambio de GitHub.
+
+- **El borrador guarda solo los campos cambiados**, no el fichero entero. Al recuperarlo, los aplica sobre lo publicado en ese momento. Si el mismo campo se cambió en los dos sitios, gana el borrador y el aviso dice cuál es.
+- **Conflicto al publicar:** ya no hay que recargar. El panel trae lo publicado, vuelve a aplicar los cambios del cliente encima y le pide revisar y volver a publicar. Avisa de los campos que se tocaron en los dos sitios.
+- Los borradores guardados con la 0.4.0 o la 0.4.1 se descartan (formato antiguo).
+- 23 pruebas unitarias, incluida la del caso real.
+
+**Al actualizar:** nada.
+
 ## 0.4.1 · Commit de version.json en Cloudflare Workers Builds
 
 - En la primera prueba real con Cloudflare Workers Builds, `_micms/version.json` salía con `"commit": "main"` (el nombre de la rama) en vez del commit. El panel no podía saber cuándo un cambio ya estaba en línea y se quedaba en «Actualizando la web…».

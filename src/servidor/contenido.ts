@@ -78,7 +78,7 @@ export async function publicar(cuerpo: unknown): Promise<Resultado> {
 
   // 3. Comparar con lo que hay en GitHub. Si alguien ha publicado después de abrir el panel, no se pisa.
   const actual = await ultimoCommit();
-  if (actual !== base) return mal('Se han publicado cambios después de abrir el panel. Recarga la página para verlos (perderás lo que no hayas publicado).', 409);
+  if (actual !== base) return mal('Se han publicado cambios después de abrir el panel. Recarga la página: tus cambios están guardados en este navegador y podrás recuperarlos.', 409);
   const [textosBase, existentes] = await Promise.all([Promise.all(FICHEROS.map((f) => leerTexto(`${C}/${f}`, base))), listar(IMAGENES, base)]);
   const datosBase = Object.fromEntries(FICHEROS.map((f, i) => [f, JSON.parse(textosBase[i])]));
   const datos = { ...datosBase, ...nuevos };

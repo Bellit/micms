@@ -37,7 +37,7 @@ Lo demás sale del propio esquema: `max` → contador y límite, `min`/`max` de 
 ## Instalación
 
 ```bash
-npm install github:Bellit/micms#v0.4.1
+npm install github:Bellit/micms#v0.4.2
 ```
 
 ```js
@@ -67,7 +67,8 @@ Si la web ya tiene un panel con login (como la Plantilla Landing Reservas): `mic
 - **Una sección cada vez:** índice numerado (columna a la izquierda en pantallas anchas, desplegable en el móvil) y «Anterior / Siguiente» abajo. Un punto marca lo que tiene cambios sin publicar, y «!» lo que tiene errores.
 - **Listas paginadas:** 5 tarjetas por página (10 filas si son textos cortos), con subir, bajar, quitar y añadir dentro de los límites del esquema. También se ordenan arrastrando el asa ⠿.
 - **Barra fija abajo:** «Deshacer cambios» y «Publicar». Si algo no cumple el esquema, el panel lleva al primer campo en rojo.
-- **Borrador en el navegador:** los cambios sin publicar se guardan solos en este navegador. Si se cierra la pestaña sin querer, al volver ofrece «Recuperar» o «Descartar» (las fotos nuevas hay que volver a elegirlas).
+- **Borrador en el navegador:** los cambios sin publicar se guardan solos en este navegador. Si se cierra la pestaña sin querer, al volver ofrece «Recuperar» o «Descartar» (las fotos nuevas hay que volver a elegirlas). Se guardan campo a campo: al recuperar no se pisa lo que se haya publicado entretanto en otros campos.
+- **Si alguien publica mientras editas** (tú desde GitHub, otra pestaña…): «Publicar» no pisa nada. Trae lo publicado, mantiene tus cambios encima, avisa si los dos tocasteis el mismo campo y te pide volver a publicar.
 - **Teclado:** flechas entre pestañas, y el foco nunca se pierde al repintar.
 
 ### Pestaña «Instalación»
@@ -135,6 +136,6 @@ Para añadir un tipo de campo, crea su módulo en `src/cliente/campos/` y regís
 
 ## Pruebas
 
-- `npm test`: lógica pura (esquemas, datos, paginación, secciones, buscador, borrador, navegación hasta un campo y commit de version.json): 21 pruebas.
+- `npm test`: lógica pura (esquemas, datos, paginación, secciones, buscador, borrador, navegación hasta un campo y commit de version.json, cambios campo a campo): 23 pruebas.
 - `cd ejemplo && npm install && npm test`: compila la web de ejemplo (adaptador Node, `base` y barra final), arranca el servidor con un GitHub falso y prueba de extremo a extremo el login, la seguridad, la lectura, la validación, la publicación, los conflictos y las fotos (36 comprobaciones, con la pestaña «Instalación»).
 - `micms/pruebas` exporta `githubFalso()`, un servidor que imita la API de GitHub que usa micms. La Plantilla lo usa en `tests/contenido.test.mjs` para probar el panel y la API con un Worker de verdad: acceso, lectura, publicar, validación, conflictos y fotos.

@@ -93,6 +93,13 @@ Panel separado en módulos (`comun/`, `cliente/campos`, `cliente/vistas`), una s
 
 ### Fase 2 · Seguridad al editar
 - Probar con un repositorio y un Cloudflare reales (token de grano fino + Workers Builds) y medir cuánto tarda en salir un cambio.
+  - **En marcha (2026-12-01):** web de prueba = copia de la Plantilla en un repositorio privado aparte, con su Worker y su D1, conectada con Workers Builds. La pestaña «Instalación» sale toda en verde.
+  - Fallo encontrado y corregido (micms 0.4.1): `version.json` salía con el nombre de la rama en vez del commit.
+  - **Tiempos:** del clic en «Publicar» al commit, al momento; compilación de Cloudflare, ≈1 min 40 s; web nueva en línea, ≈1 min 50 s. Dos publicaciones seguidas (la segunda antes de que saliera la primera) se encadenan bien, sin conflicto.
+  - **Foto nueva:** sube recortada a 4:3 (1600 × 1200) con nombre único. El mismo commit cambia `fotos.json` y borra la foto vieja, y Astro genera AVIF y WebP de 480 y 800 px. En línea en ≈1 min 10 s.
+  - ◻ Mejora anotada: al guardar, micms reescribe el JSON con su propio formato (despliega en varias líneas los objetos que estaban en una), así que el primer commit tiene más cambios de los necesarios. Conviene respetar el formato del fichero original.
+  - **Conflicto** (cambio en GitHub con el panel abierto): el servidor lo detectó, pero al recargar y recuperar el borrador se publicó el fichero entero y se deshizo el cambio de GitHub. Corregido en la 0.4.2: borrador campo a campo y, en un conflicto, el panel trae lo publicado y mantiene los cambios del cliente encima, sin recargar. ◻ Repetir la prueba con la 0.4.2 en la web de prueba.
+  - Pendiente: aviso de caducidad del token (el diagnóstico ya avisa a 29 días).
 - **Vista previa** antes de publicar: los cambios van a una rama `borrador` y Cloudflare genera una URL de prueba. «Publicar» la fusiona con `main`.
 - **Historial** con «Deshacer» (lista de commits del contenido).
 - **Clic para editar**: en la vista previa, cada texto lleva `data-campo="portada.hero.entradilla"`; al hacer clic se abre ese campo.

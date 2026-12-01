@@ -84,7 +84,7 @@ Marcadores opcionales: `src/contenido/marcadores.ts` exporta `MARCADORES = { pre
 ## 3. Instalación en una web que cumple
 
 ```bash
-npm install github:Bellit/micms#v0.4.1
+npm install github:Bellit/micms#v0.4.2
 ```
 
 ```js

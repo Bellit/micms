@@ -1,7 +1,7 @@
 // Estado del panel en el navegador y contexto que reciben los componentes.
 // Un solo objeto con todo lo que cambia; los componentes lo leen y avisan con `cambio()` cuando lo modifican.
 import { clave, igual, type Datos } from '../comun/datos.ts';
-import type { Esquema, Ruta } from '../comun/esquema.ts';
+import { esquemaEn, etiquetaDe, type Esquema, type Ruta } from '../comun/esquema.ts';
 import type { Api } from './api.ts';
 import type { Foto } from './fotos.ts';
 
@@ -73,6 +73,12 @@ export const cambiados = (p: Panel) => Object.keys(p.E.ficheros).filter((f) => !
 
 /** ¿Han cambiado estas claves de primer nivel del fichero? */
 export const cambiadoEn = (p: Panel, f: string, claves: string[]) => claves.some((k) => !igual(p.E.ficheros[f].datos[k], p.original[f]?.[k]));
+
+/** Nombre de un campo para los avisos: «Entradilla», «Preguntas frecuentes». */
+export function nombreDe(p: Panel, f: string, ruta: Ruta) {
+  const n = p.E.ficheros[f] && esquemaEn(p.E.ficheros[f].esquema, ruta);
+  return n ? etiquetaDe(n, ruta) : ruta.join('.');
+}
 
 /** Errores del servidor de un campo concreto. */
 export const erroresDe = (p: Panel, f: string, ruta: Ruta) => p.errores.filter((e) => e.fichero === f && e.ruta && clave(f, e.ruta) === clave(f, ruta));

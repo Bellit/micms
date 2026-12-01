@@ -156,19 +156,46 @@ describe('borrador', async () => {
   const { crearBorrador, leerBorrador, recuperable, CADUCIDAD } = await import('../src/comun/borrador.ts');
   const orig = { 'a.json': { t: 'hola', foto: { archivo: 'vieja.jpg', alt: 'x' } }, 'b.json': { n: 1 } };
   const actual = { 'a.json': { t: 'adiós', foto: { archivo: 'nueva-1.jpg', alt: 'y' } }, 'b.json': { n: 1 } };
-  test('solo guarda los ficheros cambiados; sin cambios, nada', () => {
+  test('solo guarda los campos cambiados; sin cambios, nada', () => {
     const b = crearBorrador('c1', actual, orig, ['nueva-1.jpg'], 1000);
-    assert.deepEqual(Object.keys(b.datos), ['a.json']);
+    assert.deepEqual(Object.keys(b.cambios), ['a.json']);
+    assert.deepEqual(b.cambios['a.json'].map((c) => c.ruta.join('.')), ['t', 'foto.archivo', 'foto.alt']);
     assert.equal(crearBorrador('c1', orig, orig, [], 1000), null);
   });
-  test('al recuperar, las fotos no subidas vuelven a la publicada; descarta lo caducado o roto', () => {
+  test('al recuperar, las fotos no subidas vuelven a la publicada; descarta lo caducado, roto o antiguo', () => {
     const b = crearBorrador('c1', actual, orig, ['nueva-1.jpg'], 1000);
     const leido = leerBorrador(JSON.stringify(b), 2000);
-    assert.deepEqual(recuperable(leido, orig), { 'a.json': { t: 'adiós', foto: { archivo: 'vieja.jpg', alt: 'y' } } });
+    assert.deepEqual(recuperable(leido, orig), { datos: { 'a.json': { t: 'adiós', foto: { archivo: 'vieja.jpg', alt: 'y' } } }, choques: [] });
     assert.equal(leerBorrador(JSON.stringify(b), 1000 + CADUCIDAD + 1), null);
     assert.equal(leerBorrador('{roto', 0), null);
+    assert.equal(leerBorrador(JSON.stringify({ v: 1, commit: 'c', guardado: 1000, datos: {} }), 2000), null);
     // Un fichero que ya no existe no se recupera.
-    assert.deepEqual(recuperable(leido, { 'b.json': { n: 1 } }), {});
+    assert.deepEqual(recuperable(leido, { 'b.json': { n: 1 } }), { datos: {}, choques: [] });
+  });
+  test('no pisa lo publicado entretanto en otros campos (caso real de la fase 2)', () => {
+    // El cliente cambia el titular; mientras, desde GitHub se cambia la entradilla.
+    const base = { 'p.json': { hero: { titular: 'A', entradilla: 'online.' } } };
+    const cliente = { 'p.json': { hero: { titular: 'B', entradilla: 'online.' } } };
+    const publicado = { 'p.json': { hero: { titular: 'A', entradilla: 'online...' } } };
+    const b = crearBorrador('c1', cliente, base, [], 1000);
+    assert.deepEqual(recuperable(b, publicado), { datos: { 'p.json': { hero: { titular: 'B', entradilla: 'online...' } } }, choques: [] });
+    // Si los dos tocaron el mismo campo, gana el borrador y se avisa.
+    const otro = { 'p.json': { hero: { titular: 'C', entradilla: 'online.' } } };
+    const r = recuperable(b, otro);
+    assert.equal(r.datos['p.json'].hero.titular, 'B');
+    assert.deepEqual(r.choques, [{ fichero: 'p.json', ruta: ['hero', 'titular'] }]);
+  });
+});
+
+describe('cambios campo a campo', async () => {
+  const { cambiosEntre, aplicarCambios } = await import('../src/comun/cambios.ts');
+  test('las listas cuentan como un campo; un bloque que ya no existe no se rellena', () => {
+    const a = { l: [1, 2], o: { x: 1 }, n: null };
+    const b = { l: [2, 1], o: { x: 1, y: 2 }, n: null };
+    assert.deepEqual(cambiosEntre(a, b).map((c) => c.ruta.join('.')), ['l', 'o.y']);
+    const r = aplicarCambios({ l: [1, 2], o: null }, cambiosEntre(a, b));
+    assert.deepEqual(r.datos, { l: [2, 1], o: null });
+    assert.deepEqual(r.choques, [['o', 'y']]);
   });
 });
 

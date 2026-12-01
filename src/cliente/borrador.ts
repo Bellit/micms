@@ -3,6 +3,7 @@
 import { crearBorrador, leerBorrador, recuperable, type Borrador } from '../comun/borrador.ts';
 import type { Datos } from '../comun/datos.ts';
 import { h } from './dom.ts';
+import { textoChoques } from './fusion.ts';
 import type { Panel } from './estado.ts';
 
 export function crearGuardado(p: Panel, { aplicar }: { aplicar: () => void }) {
@@ -40,7 +41,7 @@ export function crearGuardado(p: Panel, { aplicar }: { aplicar: () => void }) {
   /** Al cargar el contenido: si hay un borrador con cambios, ofrece recuperarlo. */
   function comprobar() {
     const b = leerBorrador(leer(), Date.now());
-    const datos = b ? recuperable(b, p.original) : {};
+    const { datos, choques } = b ? recuperable(b, p.original) : { datos: {}, choques: [] };
     if (!b || !Object.keys(datos).length) {
       pendiente = null;
       el.replaceChildren();
@@ -49,7 +50,7 @@ export function crearGuardado(p: Panel, { aplicar }: { aplicar: () => void }) {
     pendiente = b;
     const cuando = new Date(b.guardado).toLocaleString('es', { dateStyle: 'long', timeStyle: 'short' });
     const notas = [
-      b.commit !== p.E.commit && 'Desde entonces se ha publicado otra versión: si recuperas, tus cambios sustituyen a los de esos apartados.',
+      b.commit !== p.E.commit && `Desde entonces se ha publicado otra versión: se recuperan solo los campos que cambiaste, encima de lo publicado.${textoChoques(p, choques)}`,
       b.fotos.length && 'Las fotos nuevas no se guardan: tendrás que volver a elegirlas.',
     ].filter(Boolean);
     const recuperar = () => {

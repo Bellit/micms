@@ -73,7 +73,7 @@ Cada tipo de campo es un módulo con la misma forma, `(contexto, esquema, ruta) 
 6. **Avisos sin saltos:** los avisos de publicación se actualizan en su sitio, sin mover la página.
 7. **Índice en columna:** en pantallas anchas, el índice de secciones es una columna a la izquierda y el formulario va a la derecha. En el móvil es un desplegable.
 8. **«Cómo sale en Google»** es una sección propia, con la vista previa y los campos que usa (título, descripción…). Ya no ocupa la pantalla antes del formulario.
-9. **Borrador en el navegador:** los cambios sin publicar se guardan en el navegador (`localStorage`) mientras se escribe. Si se cierra la pestaña sin querer, al volver el panel ofrece «Recuperar» o «Descartar». Si el contenido publicado ha cambiado desde entonces, lo avisa antes de recuperar. Las fotos nuevas no se guardan (son grandes): hay que volver a elegirlas.
+9. **Borrador en el navegador:** los cambios sin publicar se guardan en el navegador (`localStorage`) mientras se escribe. Si se cierra la pestaña sin querer, al volver el panel ofrece «Recuperar» o «Descartar». Guarda solo los campos cambiados y, al recuperar, los aplica sobre lo publicado en ese momento (0.4.2: en la 0.4.0 guardaba el fichero entero y podía pisar lo publicado entretanto). Las fotos nuevas no se guardan (son grandes): hay que volver a elegirlas.
 10. **Ordenar arrastrando** las tarjetas y filas de las listas por su asa (⠿), además de las flechas ↑ ↓, que siguen siendo la forma accesible con teclado.
 
 ### Propuestas para más adelante ◻

@@ -25,7 +25,7 @@ const SIN_SESION = 'La sesión ha caducado. Vuelve a entrar.';
 function fallo(e: unknown) {
   if (e instanceof ErrorGitHub) {
     console.error('[micms]', e.estado, e.message);
-    if (e.estado === 409) return errorJson('Alguien ha publicado a la vez. Recarga la página.', 409);
+    if (e.estado === 409) return errorJson('Alguien ha publicado a la vez. Recarga la página: tus cambios están guardados en este navegador y podrás recuperarlos.', 409);
     if (e.estado === 401 || e.estado === 403) return errorJson('GitHub no acepta el token (caducado o sin permiso de escritura).', 502);
     if (e.estado === 404) return errorJson('No se encuentra el repositorio o el fichero en GitHub.', 502);
   } else console.error('[micms]', e);
