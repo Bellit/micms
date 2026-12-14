@@ -18,6 +18,7 @@ import { pintarAvisos } from './vistas/avisos.ts';
 import { crearBarra } from './vistas/barra.ts';
 import { crearBuscador } from './vistas/buscador.ts';
 import { ficha } from './vistas/ficha.ts';
+import { selectorIdioma } from './vistas/idiomas.ts';
 import { pestanas } from './vistas/pestanas.ts';
 
 const ENFOCABLE = 'input:not([type=hidden]), textarea, select, button, [tabindex]';
@@ -74,7 +75,7 @@ export async function iniciar(raiz: HTMLElement) {
       instalacionVisible = true;
     } else {
       instalacionVisible = false;
-      huecoFicha.replaceChildren(ficha(ctx, p.pestana));
+      huecoFicha.replaceChildren(...[selectorIdioma(ctx, p.pestana), ficha(ctx, p.pestana)].filter((x) => x !== null));
     }
     avisar();
   }
@@ -142,8 +143,8 @@ export async function iniciar(raiz: HTMLElement) {
     cambio(true);
   }
 
-  function irACampo(f: string, ruta: (string | number)[]) {
-    p.foco = irA(p, f, ruta);
+  function irACampo(f: string, ruta: (string | number)[], idioma?: string) {
+    p.foco = irA(p, f, ruta, idioma);
     cambio(true);
   }
 

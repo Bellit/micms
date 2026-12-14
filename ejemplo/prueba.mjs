@@ -13,7 +13,7 @@ const fallos = [];
 const ok = (cond, que) => { console.log(`${cond ? '✔' : '✘'} ${que}`); if (!cond) fallos.push(que); };
 const C = 'src/contenido';
 const foto = readFileSync(`${C}/imagenes/uno.jpg`);
-const gh = await githubFalso({ [`${C}/portada.json`]: readFileSync(`${C}/portada.json`), [`${C}/imagenes/uno.jpg`]: foto });
+const gh = await githubFalso({ [`${C}/portada.json`]: readFileSync(`${C}/portada.json`), [`${C}/taller.json`]: readFileSync(`${C}/taller.json`), [`${C}/imagenes/uno.jpg`]: foto });
 
 async function servidor(puerto, vars) {
   const p = spawn(process.execPath, ['dist/server/entry.mjs'], { env: { ...process.env, HOST: '127.0.0.1', PORT: String(puerto), ...vars }, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -104,6 +104,24 @@ try {
     fotos: { 'dos.jpg': foto.toString('base64') },
   });
   ok(r.status === 200 && gh.existe(`${C}/imagenes/dos.jpg`) && !gh.existe(`${C}/imagenes/uno.jpg`), 'foto nueva: se sube y la que deja de usarse se retira');
+
+  // Secciones e idiomas.
+  html = await (await f(`${U}/mi-web/taller/`)).text();
+  ok(html.includes('data-orden="cabecera,servicios,equipo"') && html.includes('Obrador') && (html.match(/Arreglos/g) ?? []).length === 2, 'página en dos idiomas: lo que falta por traducir sale en el principal');
+  const taller = E.ficheros['taller.json'];
+  ok(taller.esquema.properties.cabecera.properties.titulo.traducible?.join() === 'es,ca' && taller.esquema.properties.equipo.seccion === 'libre', 'estado: idiomas y secciones llegan en el esquema');
+  let cabeza = gh.cabeza();
+  const t2 = structuredClone(taller.datos);
+  t2.cabecera.titulo.ca = 'x'.repeat(31);
+  t2.servicios.lista[0].nombre = '';
+  r = await publicar({ base: cabeza, ficheros: { 'taller.json': t2 } });
+  const errT = (await r.json()).errores.map((e) => e.ruta.join('.') + ': ' + e.mensaje);
+  ok(r.status === 422 && errT.length === 2 && errT[0].startsWith('cabecera.titulo.ca: ') && /30/.test(errT[0]) && errT[1].startsWith('servicios.lista.0.nombre: '), `errores por idioma: «${errT.join(' · ')}»`);
+  t2.cabecera.titulo.ca = '';
+  t2.servicios.lista[0].nombre = { es: 'Arreglos', ca: 'Arranjaments' };
+  t2.secciones = { orden: ['equipo', 'servicios'], ocultas: ['equipo'] };
+  r = await publicar({ base: cabeza, ficheros: { 'taller.json': t2 } });
+  ok(r.status === 200 && JSON.parse(gh.leer(`${C}/taller.json`)).secciones.ocultas[0] === 'equipo', 'publicar orden, visibilidad y traducciones');
 
   // Alguien sube a mano un JSON que no cumple: el diagnóstico lo encuentra y dice qué campo es.
   gh.publicarAparte(`${C}/portada.json`, JSON.stringify({ ...datos, titulo: '', foto: { archivo: 'no-existe.jpg', alt: 'x' } }));

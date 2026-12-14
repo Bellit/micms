@@ -1,6 +1,7 @@
 // Estado del panel en el navegador y contexto que reciben los componentes.
 // Un solo objeto con todo lo que cambia; los componentes lo leen y avisan con `cambio()` cuando lo modifican.
 import { clave, igual, type Datos } from '../comun/datos.ts';
+import { idiomasDe } from '../comun/idiomas.ts';
 import { esquemaEn, etiquetaDe, type Esquema, type Ruta } from '../comun/esquema.ts';
 import type { Api } from './api.ts';
 import type { Foto } from './fotos.ts';
@@ -27,6 +28,10 @@ export type Panel = {
   aviso: Aviso;
   /** ¿La web se vuelve a publicar sola al guardar en GitHub? null: no se sabe. */
   autoPublica: boolean | null;
+  /** Idiomas de los textos (el primero es el principal). Vacío si la web tiene uno solo. */
+  idiomas: string[];
+  /** Idioma que se está escribiendo. */
+  idioma: string;
   // Navegación
   pestana: string;
   /** Sección visible de cada fichero. */
@@ -49,6 +54,8 @@ export function crearPanel(): Panel {
     publicando: false,
     aviso: null,
     autoPublica: null,
+    idiomas: [],
+    idioma: '',
     pestana: '',
     seccion: {},
     paginas: new Map(),
@@ -63,6 +70,8 @@ export function cargarContenido(p: Panel, E: Contenido) {
   p.original = structuredClone(Object.fromEntries(Object.entries(E.ficheros).map(([f, x]) => [f, x.datos])));
   p.subidas.clear();
   p.errores = [];
+  p.idiomas = Object.values(E.ficheros).map((x) => idiomasDe(x.esquema)).find((i) => i.length) ?? [];
+  if (!p.idiomas.includes(p.idioma)) p.idioma = p.idiomas[0] ?? '';
   if (!p.pestana || (p.pestana !== INSTALACION && !E.ficheros[p.pestana])) p.pestana = Object.keys(E.ficheros)[0] ?? INSTALACION;
 }
 

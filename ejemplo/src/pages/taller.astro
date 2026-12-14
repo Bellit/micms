@@ -1,0 +1,27 @@
+---
+// Secciones en el orden que elige el cliente, y textos en dos idiomas. En una web real, una dirección por idioma.
+import { seccionesVisibles, traducir } from 'micms/web';
+import { IDIOMAS, Taller } from '../contenido/esquemas';
+import datos from '../contenido/taller.json';
+
+const taller = Taller.parse(datos);
+const visibles = seccionesVisibles(Taller, taller);
+---
+<html lang="es">
+  <head><meta charset="utf-8" /><title>Taller</title></head>
+  <body>
+    {IDIOMAS.map((idioma) => {
+      const x = traducir(taller, idioma, IDIOMAS);
+      return (
+        <main lang={idioma} data-orden={visibles.join(',')}>
+          {visibles.map((k) => (
+            <section>
+              <h2>{x[k as 'cabecera'].titulo}</h2>
+              {k === 'servicios' && <ul>{x.servicios.lista.map((s) => <li>{s.nombre}: {s.precio} €</li>)}</ul>}
+            </section>
+          ))}
+        </main>
+      );
+    })}
+  </body>
+</html>

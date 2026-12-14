@@ -76,3 +76,48 @@ section.micms-seccion { padding-bottom: 16px; }
 .micms-destino-antes { box-shadow: 0 -3px 0 var(--m-tinta); }
 .micms-destino-despues { box-shadow: 0 3px 0 var(--m-tinta); }
 body.micms-arrastre, body.micms-arrastre * { cursor: grabbing !important; user-select: none; }
+
+/* «Orden y visibilidad» de las secciones de una página. */
+.micms-orden { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.micms-orden-fila {
+  display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 4px 6px; box-sizing: border-box;
+  border: 1.5px solid var(--m-linea); border-radius: 8px; background: var(--m-fondo);
+}
+.micms-orden-fila.oculta { background: var(--m-fondo-2); border-style: dashed; }
+.micms-sin-asa { width: 28px; flex-shrink: 0; }
+.micms-orden-nombre {
+  flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit;
+  font-weight: 600; text-align: left; cursor: pointer; overflow-wrap: anywhere;
+}
+.micms-orden-nombre:hover { text-decoration: underline; }
+.micms-orden-fila.oculta .micms-orden-nombre { color: var(--m-tinta-2); }
+.micms-orden-nota { font-size: 0.875rem; color: var(--m-tinta-2); }
+.micms-orden .micms-check { font-weight: 400; font-size: 0.9rem; gap: 6px; }
+.micms-oculta { font-size: 0.75rem; color: var(--m-tinta-2); border: 1px dashed currentColor; border-radius: 4px; padding: 0 5px; }
+.micms-aviso-oculta { margin-top: 12px; padding: 10px 12px; border: 1.5px dashed var(--m-tinta-2); border-radius: 8px; background: var(--m-fondo-2); }
+.micms-aviso-oculta p { margin: 0; }
+@container (max-width: 480px) {
+  .micms-orden-fila { flex-wrap: wrap; }
+  .micms-orden-nombre { flex-basis: calc(100% - 44px); }
+  .micms-orden-fila .micms-controles { margin-left: auto; }
+  .micms-orden-fila > .micms-check, .micms-orden-nota { margin-left: 36px; }
+}
+
+/* Textos por idioma. */
+.micms-idiomas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 12px; }
+.micms-idiomas-botones { display: inline-flex; border: 1.5px solid var(--m-tinta); border-radius: 8px; overflow: hidden; }
+.micms-idiomas-botones button {
+  min-height: 44px; padding: 8px 14px; border: 0; background: var(--m-fondo); color: var(--m-tinta); font: inherit; cursor: pointer;
+}
+.micms-idiomas-botones button + button { border-left: 1.5px solid var(--m-tinta); }
+.micms-idiomas-botones button[aria-pressed='true'] { background: var(--m-tinta); color: var(--m-fondo); font-weight: 700; }
+.micms .micms-idiomas-botones button:focus-visible { outline-offset: -5px; outline-color: currentColor; }
+.micms-faltan { margin-left: 8px; font-size: 0.8rem; font-weight: 400; }
+.micms-idiomas .micms-ayuda-campo { flex: 1 1 260px; margin: 0; }
+.micms-idiomas .micms-btn { margin-top: 0; }
+.micms-btn[hidden] { display: none; }
+.micms-extra { display: inline-flex; gap: 8px; align-items: baseline; }
+.micms-idioma { font-size: 0.75rem; font-weight: 700; text-decoration: none; padding: 0 5px; border-radius: 4px; background: var(--m-fondo-2); color: var(--m-tinta-2); }
+.micms-original { margin: 4px 0 2px; font-size: 0.9rem; color: var(--m-tinta-2); }
+.micms-original span { font-weight: 600; }
+.micms-falta { margin: 4px 0 0; font-size: 0.875rem; color: var(--m-tinta-2); font-style: italic; }

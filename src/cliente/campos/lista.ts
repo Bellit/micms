@@ -3,18 +3,24 @@
 // Se ordena con las flechas ↑ ↓ (también con teclado y entre páginas) o arrastrando el asa ⠿ (dentro de la página).
 import { clave, mover as intercambiar, moverA } from '../../comun/datos.ts';
 import { etiquetaDe, normalizar, tipoDe, vacio, type Esquema, type Ruta } from '../../comun/esquema.ts';
+import { textoVisible } from '../../comun/idiomas.ts';
 import { paginaDe, paginar, tamPagina } from '../../comun/paginas.ts';
 import { idDe, recortar } from '../../comun/texto.ts';
 import { h } from '../dom.ts';
-import { hayErrorDentro, type Ctx } from '../estado.ts';
+import { hayErrorDentro, type Ctx, type Panel } from '../estado.ts';
 import { paginador } from '../vistas/paginador.ts';
 import { asa } from './arrastre.ts';
 import { errores, fijar, valor } from './comun.ts';
 import { listaNumeros } from './simples.ts';
 
-/** Resumen de una línea de un elemento: su primer texto. */
-function resumen(v: unknown) {
-  const t = v && typeof v === 'object' ? Object.values(v).find((x) => typeof x === 'string' && x) : v;
+/** Resumen de una línea de un elemento: su primer texto (en el idioma elegido, si es traducible). */
+function resumen(v: unknown, item: Esquema, p: Panel) {
+  const textoDe = (e: Esquema | undefined, x: unknown) => (e && normalizar(e).traducible ? textoVisible(x, p.idiomas, p.idioma) : x);
+  const t = item.properties
+    ? Object.entries((v ?? {}) as Record<string, unknown>)
+        .map(([k, x]) => textoDe(item.properties![k], x))
+        .find((x) => typeof x === 'string' && x)
+    : textoDe(item, v);
   return recortar(String(t ?? ''), 70) || '(vacío)';
 }
 
@@ -61,7 +67,7 @@ export function lista(ctx: Ctx, f: string, n: Esquema, ruta: Ruta, sinTitulo: bo
   const quitar = (i: number) => {
     const v = valores[i];
     const tieneAlgo = v && (typeof v !== 'object' || Object.values(v).some((x) => x !== '' && x !== null && x !== undefined));
-    if (tieneAlgo && !confirm(`¿Quitar «${resumen(v)}»? Podrás recuperarlo con «Deshacer cambios» mientras no publiques.`)) return;
+    if (tieneAlgo && !confirm(`¿Quitar «${resumen(v, item, p)}»? Podrás recuperarlo con «Deshacer cambios» mientras no publiques.`)) return;
     for (const a of [...p.abiertos]) if (a.startsWith(`${k}.`)) p.abiertos.delete(a);
     const l = valores.slice();
     l.splice(i, 1);
@@ -97,7 +103,7 @@ export function lista(ctx: Ctx, f: string, n: Esquema, ruta: Ruta, sinTitulo: bo
     const d = h(
       'details',
       { class: 'micms-tarjeta', 'data-indice': i, open: p.abiertos.has(ki) || hayErrorDentro(p, f, [...ruta, i]), ontoggle: () => (d.open ? p.abiertos.add(ki) : p.abiertos.delete(ki)) },
-      h('summary', {}, valores.length > 1 ? asa(i, recolocar) : null, h('span', { class: 'micms-resumen' }, `${i + 1}. ${resumen(valores[i])}`), controles(i)),
+      h('summary', {}, valores.length > 1 ? asa(i, recolocar) : null, h('span', { class: 'micms-resumen' }, `${i + 1}. ${resumen(valores[i], item, p)}`), controles(i)),
       ctx.campo(f, n.items!, [...ruta, i], { sinTitulo: true }),
     ) as HTMLDetailsElement;
     elementos.push(d);

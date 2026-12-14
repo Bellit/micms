@@ -1,0 +1,30 @@
+{
+  "secciones": {
+    "orden": [],
+    "ocultas": []
+  },
+  "cabecera": {
+    "titulo": {
+      "es": "Taller",
+      "ca": "Obrador"
+    }
+  },
+  "servicios": {
+    "titulo": {
+      "es": "Servicios",
+      "ca": "Serveis"
+    },
+    "lista": [
+      {
+        "nombre": "Arreglos",
+        "precio": 20
+      }
+    ]
+  },
+  "equipo": {
+    "titulo": {
+      "es": "Equipo",
+      "ca": "Equip"
+    }
+  }
+}

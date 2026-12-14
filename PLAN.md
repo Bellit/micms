@@ -6,6 +6,55 @@ Repositorio (público): https://github.com/Bellit/micms. Se prueba primero en la
 
 ---
 
+## 0. Rumbo actual: un CMS básico (decidido el 2026-12-14)
+
+> **El cliente mantiene su web al día él solo, eligiendo entre piezas ya diseñadas, sin poder romper el diseño.**
+
+Esta sección manda sobre las fases 2 a 4 de más abajo, que se conservan como historial.
+
+### Qué puede hacer el cliente
+- **Textos, fotos y SEO** (ya está).
+- **Secciones:** moverlas y ocultarlas. La web marca cuáles son fijas.
+- **Páginas:** crearlas desde una plantilla de la web (Servicio, Promoción…), editarlas y borrarlas, y ponerlas en el menú.
+- **Entradas:** servicios o productos, proyectos, eventos o promociones y noticias.
+- **Idiomas:** cada texto, una versión por idioma. El orden, las fotos y los números se comparten. Si falta una traducción, el panel avisa y la web enseña el idioma principal.
+- **Vista previa** antes de publicar; después, 1-2 minutos hasta que sale.
+- **Historial** con «Volver a esta versión».
+
+### Qué queda fuera
+Módulos libres (página en blanco), cambiar colores o tipografías, usuarios y permisos (una clave por web), carrito y pagos, y alojamientos distintos de Cloudflare. micms seguirá funcionando en Node, pero no se garantiza para lo nuevo.
+
+Si algún día hacen falta módulos libres o usuarios con permisos, valorar EmDash (CMS de Cloudflare para Astro) antes de construirlo.
+
+### Reparto
+| Proyecto | Qué contiene |
+|---|---|
+| **micms** (este) | El panel y toda la lógica |
+| **Web inventada** (carpeta aparte: Pinyó, taller de bicis) | Diseño de las secciones, plantillas de página y contenido de ejemplo, en dos idiomas |
+| **Plantilla Landing Reservas** | Sigue igual: webs de una página con reservas |
+| **Reservas** (fase 7) | Módulo opcional, sacado de la Plantilla |
+
+Los diseños de secciones viven en la web inventada. Cuando una segunda web los repita, se pasan a un paquete común.
+
+### Fases
+| Fase | Versión | Qué incluye | Estado |
+|---|---|---|---|
+| 1. Base | 0.5.0 | Secciones que se mueven y ocultan, contenido por idioma, web inventada | ✔ Hecha en la rama `fase-1-base` (2026-12-14); falta unirla a `main` y probarla en Cloudflare |
+| 2. Páginas | 0.6.0 | Crear desde plantilla, menú y vista previa (antes, prueba corta solo de la vista previa) | — |
+| 3. Primera entrada | 0.7.0 | Servicios o productos: listado y ficha | — |
+| 4. Historial | 1.0.0 | Lista de versiones y volver atrás. **Ya se puede vender** | — |
+| 5. Más entradas | 1.x | Proyectos, eventos (recompilar cada día para que caduquen) y, al final, noticias (editor de texto) | — |
+| 6. Mantenimiento | 1.x | Actualizar todas las webs con un comando | — |
+| 7. Reservas | aparte | Módulo opcional | — |
+
+**Reglas:** cada fase en su rama, que se une a `main` cuando está probada. Las webs que ya usan micms tienen que seguir funcionando sin cambios: las pruebas de la Plantilla lo comprueban.
+
+### Cómo se guarda
+- **Secciones:** cada sección sigue siendo una clave del JSON de la página. El orden y las ocultas van aparte (`"secciones": { "orden": [], "ocultas": [] }`). No es una lista de módulos a propósito: así cada campo tiene una ruta estable y los conflictos, borradores y errores siguen funcionando campo a campo.
+- **Idiomas:** un texto traducible es un texto normal (vale para el idioma principal) o un objeto por idioma (`{ "es": "Hola", "ca": "Hola" }`). Así, añadir un idioma a una web no obliga a convertir su contenido. No hay un fichero por idioma: las listas se desparejarían al añadir o mover elementos.
+
+---
+
 ## 1. Decisiones
 
 | Tema | Decisión | Por qué |

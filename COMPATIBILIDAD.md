@@ -79,12 +79,53 @@ Si `esquemas.ts` no exporta `ESQUEMAS`, `astro build` se para y lo dice. Si impo
 
 Marcadores opcionales: `src/contenido/marcadores.ts` exporta `MARCADORES = { precio: 'Precio del servicio' }`. El panel los explica, y la web sustituye `{precio}` en los textos.
 
+### 2.1 Opcional: secciones que se mueven y textos por idioma
+
+```ts
+// src/contenido/esquemas.ts
+import { z } from 'astro/zod';
+import { ordenSecciones, traducible } from 'micms/web';
+
+export const IDIOMAS = ['es', 'ca'] as const; // el primero es el principal
+const t = traducible(z, IDIOMAS);
+
+export const Inicio = z.object({
+  secciones: ordenSecciones(z),                  // guarda el orden y las ocultas
+  portada: z.object({ titulo: t(z.string().min(1).max(40).meta({ etiqueta: 'Título' })) })
+    .meta({ etiqueta: 'Portada', seccion: 'fija' }),
+  equipo: z.object({ titulo: t(z.string().min(1).max(40).meta({ etiqueta: 'Título' })) })
+    .meta({ etiqueta: 'Equipo', seccion: 'libre' }),
+}).meta({ etiqueta: 'Inicio' });
+```
+
+```astro
+---
+import { seccionesVisibles, traducir } from 'micms/web';
+const inicio = Inicio.parse(json);
+const textos = traducir(inicio, 'ca', IDIOMAS);    // cada texto, ya en catalán
+const DISENO = { portada: Portada, equipo: Equipo };
+---
+{seccionesVisibles(Inicio, inicio).map((k) => { const S = DISENO[k]; return <S {...textos[k]} />; })}
+```
+
+| `seccion` | Mover | Ocultar |
+|---|---|---|
+| `'libre'` | Sí | Sí |
+| `'obligatoria'` | Sí | No |
+| `'fija'` | No | No |
+
+- `t(...)` va por fuera del `.meta()` del texto y solo envuelve textos. Las fotos, los números y las listas se comparten entre idiomas.
+- En el JSON, un texto puede quedarse como estaba (`"Hola"`, en el idioma principal) o ir por idioma (`{ "es": "Hola", "ca": "Hola" }`). Añadir un idioma no obliga a convertir nada.
+- El menú de la web debería salir también de `seccionesVisibles`, para que no enlace a una sección oculta.
+
+Ejemplo: `ejemplo/src/pages/taller.astro`.
+
 ---
 
 ## 3. Instalación en una web que cumple
 
 ```bash
-npm install github:Bellit/micms#v0.4.3
+npm install github:Bellit/micms#v0.5.0
 ```
 
 ```js

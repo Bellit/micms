@@ -2,6 +2,7 @@
 // Resultados paginados (6 por página); al elegir uno, lleva al campo y pone ahí el cursor.
 import type { Ruta } from '../../comun/esquema.ts';
 import { buscar, indexar, type Entrada } from '../../comun/indice.ts';
+import { nombreIdioma } from '../../comun/idiomas.ts';
 import { paginar } from '../../comun/paginas.ts';
 import { recortar } from '../../comun/texto.ts';
 import { h } from '../dom.ts';
@@ -10,7 +11,7 @@ import { paginador } from './paginador.ts';
 
 const POR_PAGINA = 6;
 
-export function crearBuscador(p: Panel, ir: (f: string, ruta: Ruta) => void) {
+export function crearBuscador(p: Panel, ir: (f: string, ruta: Ruta, idioma?: string) => void) {
   const entrada = h('input', {
     id: 'micms-buscar',
     type: 'search',
@@ -25,7 +26,7 @@ export function crearBuscador(p: Panel, ir: (f: string, ruta: Ruta) => void) {
   const elegir = (e: Entrada) => {
     entrada.value = '';
     pintar();
-    ir(e.fichero, e.ruta);
+    ir(e.fichero, e.ruta, e.idioma);
   };
 
   function pintar() {
@@ -55,7 +56,7 @@ export function crearBuscador(p: Panel, ir: (f: string, ruta: Ruta) => void) {
               'button',
               { type: 'button', class: 'micms-resultado', onclick: () => elegir(e) },
               h('span', { class: 'micms-r-nombre' }, e.etiqueta),
-              h('span', { class: 'micms-r-camino' }, [pestana(e.fichero), ...e.camino].join(' › ')),
+              h('span', { class: 'micms-r-camino' }, [pestana(e.fichero), ...e.camino].join(' › ') + (e.idioma ? ` (${nombreIdioma(e.idioma)})` : '')),
               e.valor ? h('span', { class: 'micms-r-valor' }, recortar(e.valor, 90)) : null,
             ),
           ),

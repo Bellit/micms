@@ -2,6 +2,18 @@
 
 Cada web instala una versión fija (`github:Bellit/micms#vX.Y.Z`). Al subir de versión, mira los apartados **«Al actualizar»**.
 
+## 0.5.0 · Secciones que se mueven y textos por idioma
+
+Primera fase del CMS básico (PLAN.md, sección 0). Todo es opcional: una web que no lo use sigue igual.
+
+- **Orden y visibilidad de las secciones.** El cliente las mueve (flechas o arrastrando) y las oculta. La web decide cuáles son fijas.
+- **Textos por idioma.** Un selector arriba cambia el idioma que se escribe. Al traducir se ve el texto original, y el panel cuenta lo que falta y lleva hasta ello. Mientras falte una traducción, la web enseña el idioma principal.
+- **`micms/web`**, para la web: `traducible`, `ordenSecciones`, `seccionesVisibles` y `traducir`. Cómo se usa: COMPATIBILIDAD.md, apartado 2.1.
+- El buscador encuentra los textos en cualquier idioma.
+- Mensajes de error más claros: «Demasiado largo: máximo 40 caracteres» o «No puede quedar vacío», también en campos que admiten varias formas (antes, «Entrada inválida»).
+
+**Al actualizar:** nada que cambiar.
+
 ## 0.4.3 · Los avisos, junto a «Publicar»
 
 Al repetir la prueba de conflicto en la web real, los dos cambios se conservaron, pero el aviso no se vio: salía arriba del todo y el cliente publica desde más abajo.

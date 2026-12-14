@@ -90,6 +90,7 @@ export default function micms(o = {}) {
         const virtuales = {
           'virtual:micms/config': `
 import { z } from 'astro/zod';
+import { aplanarErrores } from ${JSON.stringify(barras(resolve(PAQUETE, 'src/comun/errores.ts')))};
 import * as modulo from ${JSON.stringify(esquemas)};
 ${marcadores ? `import { MARCADORES } from ${JSON.stringify(marcadores)};` : 'const MARCADORES = {};'}
 const ESQUEMAS = modulo.ESQUEMAS;
@@ -111,7 +112,7 @@ export const ESQUEMAS_JSON = Object.fromEntries(
 );
 export function validar(fichero, datos) {
   const r = ESQUEMAS[fichero].safeParse(datos);
-  return r.success ? [] : r.error.issues.map((i) => ({ ruta: i.path.map((p) => (typeof p === 'symbol' ? String(p) : p)), mensaje: i.message }));
+  return r.success ? [] : aplanarErrores(r.error.issues);
 }`,
           'virtual:micms/layout': `export { default } from ${JSON.stringify(layout)};`,
         };

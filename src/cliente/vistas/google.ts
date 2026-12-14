@@ -1,12 +1,13 @@
 // Cómo se verá en Google (si el esquema del fichero lo pide con `google` en la raíz).
 import { normalizar } from '../../comun/esquema.ts';
+import { textoVisible } from '../../comun/idiomas.ts';
 import { h } from '../dom.ts';
 import { datosDe, type Ctx } from '../estado.ts';
 
 export function vistaGoogle(ctx: Ctx, f: string) {
   const g = normalizar(ctx.p.E.ficheros[f].esquema).google;
   if (!g) return null;
-  const rellenar = (s = '') => s.replace(/\{(\w+)\}/g, (_, k) => String(datosDe(ctx.p, f)[k] ?? ''));
+  const rellenar = (s = '') => s.replace(/\{(\w+)\}/g, (_, k) => textoVisible(datosDe(ctx.p, f)[k], ctx.p.idiomas, ctx.p.idioma));
   const titulo = h('p', { class: 'micms-g-titulo' });
   const desc = h('p', { class: 'micms-g-desc' });
   const notas = h('p', { class: 'micms-ayuda-campo' });

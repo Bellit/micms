@@ -29,12 +29,16 @@ export type Esquema = {
   ocultarSi?: string;
   anulable?: boolean;
   vacioPermitido?: boolean;
+  /** Idiomas del texto (el primero es el principal). Lo pone `traducible` de micms/web. */
+  traducible?: string[];
+  /** Sección de una página: cómo se puede mover y ocultar. */
+  seccion?: 'fija' | 'obligatoria' | 'libre';
   [k: string]: unknown;
 };
 
 export type Ruta = (string | number)[];
 
-const META = ['etiqueta', 'ayuda', 'tipo', 'imagen', 'google', 'opciones'] as const;
+const META = ['etiqueta', 'ayuda', 'tipo', 'imagen', 'google', 'opciones', 'traducible', 'seccion', 'ocultarSi'] as const;
 
 /** Copia los metadatos del padre que el hijo no tenga (Zod los deja en el nodo exterior de .nullable() y uniones). */
 const conMeta = (hijo: Esquema, padre: Esquema): Esquema => {
@@ -50,6 +54,8 @@ const conMeta = (hijo: Esquema, padre: Esquema): Esquema => {
  */
 export function normalizar(e: Esquema): Esquema & { anulable?: boolean; vacioPermitido?: boolean } {
   if (!e.anyOf) return e;
+  // Texto traducible (texto | texto por idioma): para el panel es un texto, marcado con sus idiomas.
+  if (e.traducible) return conMeta(normalizar(e.anyOf[0]), e);
   const opciones = e.anyOf.filter((o) => o.type !== 'null');
   const anulable = opciones.length < e.anyOf.length;
   const vacio = opciones.some((o) => o.const === '');
@@ -106,6 +112,7 @@ export function esquemaEn(raiz: Esquema, ruta: Ruta): Esquema | undefined {
   let n: Esquema | undefined = normalizar(raiz);
   for (const k of ruta) {
     if (!n) return undefined;
+    if (n.traducible?.includes(String(k))) continue; // …titulo.ca: el mismo campo, en catalán
     n = typeof k === 'number' ? n.items && normalizar(n.items) : n.properties?.[k] && normalizar(n.properties[k]);
   }
   return n;
