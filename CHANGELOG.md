@@ -2,6 +2,15 @@
 
 Cada web instala una versión fija (`github:Bellit/micms#vX.Y.Z`). Al subir de versión, mira los apartados **«Al actualizar»**.
 
+## 0.4.3 · Los avisos, junto a «Publicar»
+
+Al repetir la prueba de conflicto en la web real, los dos cambios se conservaron, pero el aviso no se vio: salía arriba del todo y el cliente publica desde más abajo.
+
+- **Los avisos salen en la barra fija**, encima de «Publicar»: conflicto, «Actualizando la web…», «¡Publicado!» y errores. Se ven desde cualquier punto de la página y se pueden cerrar.
+- Al publicar, la página ya no salta hasta el último campo que tuvo el foco.
+
+**Al actualizar:** nada.
+
 ## 0.4.2 · Conflictos sin perder nada
 
 Encontrado en la prueba real (fase 2): con el panel abierto se cambió la entradilla desde GitHub. Al publicar salió el aviso de conflicto, pero al recargar y recuperar el borrador, el panel publicó el fichero entero tal como estaba y deshizo el cambio de GitHub.

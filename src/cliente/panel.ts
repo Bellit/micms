@@ -29,10 +29,10 @@ export async function iniciar(raiz: HTMLElement) {
   const previas: (() => void)[] = [];
 
   // Huecos de la pantalla: cada uno se repinta por su cuenta.
-  const huecoAvisos = h('div', { class: 'micms-avisos' });
+  const huecoAvisos = h('div', { class: 'micms-avisos', 'aria-live': 'polite' });
   const huecoPestanas = h('div');
   const huecoFicha = h('div', { id: 'micms-ficha', role: 'tabpanel' });
-  const barra = crearBarra(p, { deshacer, publicar: () => publicacion.publicar() });
+  const barra = crearBarra(p, huecoAvisos, { deshacer, publicar: () => publicacion.publicar() });
   let montado = false;
   let instalacionVisible = false;
 
@@ -56,7 +56,6 @@ export async function iniciar(raiz: HTMLElement) {
     raiz.replaceChildren(
       h('div', { class: 'micms-cabecera' }, h('h1', {}, 'Contenido de la web'), ayuda(p), crearBuscador(p, irACampo)),
       guardado.el,
-      huecoAvisos,
       huecoPestanas,
       huecoFicha,
       barra.el,
@@ -81,12 +80,17 @@ export async function iniciar(raiz: HTMLElement) {
   }
 
   function avisar() {
-    pintarAvisos(huecoAvisos, p, urlWeb);
+    pintarAvisos(huecoAvisos, p, urlWeb, () => {
+      p.aviso = null;
+      p.errores = p.errores.filter((e) => e.ruta?.length);
+      avisar();
+    });
     barra.actualizar();
   }
 
-  /** Lleva el foco a `p.foco` (o al elemento que lo tenía) y lo muestra si ha quedado fuera de la vista. */
+  /** Lleva el foco a `p.foco` y lo muestra si queda fuera de la vista; si no, se lo devuelve a quien lo tenía, sin mover la página. */
   function restaurarFoco(anterior: string | null) {
+    const llevar = p.foco !== null;
     const objetivo = p.foco ?? anterior;
     p.foco = null;
     if (!objetivo) return;
@@ -99,8 +103,9 @@ export async function iniciar(raiz: HTMLElement) {
     } else el = document.getElementById(objetivo);
     if (!el) return;
     el.focus({ preventScroll: true });
+    if (!llevar) return;
     const r = el.getBoundingClientRect();
-    if (r.top < 60 || r.bottom > innerHeight - 100) el.scrollIntoView({ block: 'center' });
+    if (r.top < 60 || r.bottom > innerHeight - barra.el.offsetHeight - 16) el.scrollIntoView({ block: 'center' });
   }
 
   /** Tras cada cambio. `repintar`: si cambia la estructura (listas, fotos, casillas que muestran campos, navegación). */
@@ -110,7 +115,7 @@ export async function iniciar(raiz: HTMLElement) {
       const anterior = document.activeElement && raiz.contains(document.activeElement) ? document.activeElement.id || null : null;
       const y = window.scrollY;
       pintar();
-      window.scrollTo(0, y);
+      window.scrollTo({ top: y, behavior: 'instant' }); // aunque la web tenga `scroll-behavior: smooth`
       restaurarFoco(anterior);
       return;
     }

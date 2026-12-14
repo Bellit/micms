@@ -33,8 +33,11 @@
 }
 .micms-btn.principal { background: var(--m-tinta); color: var(--m-fondo); }
 
-/* Avisos de publicación y errores generales: su propio hueco, encima de las pestañas. */
-.micms-avisos:not(:empty) { margin-top: 12px; display: grid; gap: 8px; }
+/* Avisos de publicación y errores generales: en la barra fija, encima de los botones. */
+.micms-avisos:not(:empty) { position: relative; flex: 1 0 100%; display: grid; gap: 8px; max-height: 40vh; overflow-y: auto; }
+.micms-avisos .micms-aviso { margin: 0; padding-right: 60px; background: var(--m-fondo-2); }
+.micms-avisos .micms-cerrar-aviso { position: absolute; top: 4px; right: 4px; }
+.micms:has(.micms-aviso) { padding-bottom: 300px; } /* la barra es más alta: que no tape el final */
 .micms input[type='search'] {
   width: 100%; box-sizing: border-box; margin-top: 4px; padding: 10px 12px; min-height: 44px;
   border: 1.5px solid var(--m-linea); border-radius: 8px; background: var(--m-fondo); color: var(--m-tinta); font: inherit;

@@ -37,7 +37,7 @@ Lo demás sale del propio esquema: `max` → contador y límite, `min`/`max` de 
 ## Instalación
 
 ```bash
-npm install github:Bellit/micms#v0.4.2
+npm install github:Bellit/micms#v0.4.3
 ```
 
 ```js
